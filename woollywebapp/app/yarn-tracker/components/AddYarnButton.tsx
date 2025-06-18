@@ -52,11 +52,14 @@ export const AddYarnButton = ({
       }
   
       setIsAdding(true);
-  
+      
       try {
-        if (newYarnImage && !imageUrl) {
+        let uploadedImageUrl = imageUrl;
+
+        if (newYarnImage) {
           try {
-            setImageUrl(await uploadImage(newYarnImage, 'yarn'))
+            uploadedImageUrl = await uploadImage(newYarnImage, 'yarn');
+            setImageUrl(uploadedImageUrl)
           } catch (uploadError) {
             console.error("Image upload error:", uploadError);
             notifications.show({
@@ -71,7 +74,7 @@ export const AddYarnButton = ({
           .from('yarn')
           .insert({
             name: newYarnName.trim(),
-            image: imageUrl,
+            image: uploadedImageUrl,
             weight: newWeight,
             colour: newColour,
             material: newMaterial,
@@ -96,6 +99,7 @@ export const AddYarnButton = ({
         notifications.show({ title: 'Error', message: 'Could not add yarn', color: 'red' });
       } finally {
         setIsAdding(false);
+        setImageUrl(null);
       }
     };
   
@@ -129,6 +133,7 @@ export const AddYarnButton = ({
       setModalOpen(false);
       setNewYarnName('');
       setNewYarnImage(null);
+      setImageUrl(null);
       setNewWeight(null);
       setNewColour(null);
       setNewMaterial(null);
@@ -304,7 +309,7 @@ export const AddYarnButton = ({
         }}
       />
   
-      {imageUrl && !newYarnImage && (
+      {(imageUrl || newYarnImage) && (
         <Text size="sm" c="dimmed">
           Image uploaded!
         </Text>

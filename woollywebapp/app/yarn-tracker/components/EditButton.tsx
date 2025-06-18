@@ -43,11 +43,14 @@ export const EditButton = ({
 
     setIsAdding(true);
 
+    let uploadedImageUrl = imageUrl;
+
     try {
       // let imageUrl = null;
       if (image) {
         try {
-          setImageUrl(await uploadImage(image, 'yarn'));
+          uploadedImageUrl = await uploadImage(image, 'yarn');
+          setImageUrl(uploadedImageUrl);
         } catch (uploadError) {
           console.error("Image upload error:", uploadError);
           notifications.show({
@@ -60,7 +63,7 @@ export const EditButton = ({
 
       const editedProperties =  {
         name: name.trim(),
-        image: imageUrl,
+        image: uploadedImageUrl,
         weight: weight,
         colour: colour,
         material: material,
@@ -108,6 +111,7 @@ export const EditButton = ({
           setModalOpen(false);
           setName(yarn.name);
           setImage(null);
+          setImageUrl(yarn.image);
           setWeight(yarn.weight);
           setColour(yarn.colour);
           setMaterial(yarn.material);
@@ -196,7 +200,7 @@ export const EditButton = ({
             label="Yarn Image"
             placeholder="Upload an image"
             accept="image/*"
-            value={image}
+            // value={image}
             onChange={setImage}
             leftSection={<IconUpload size={16} />}
             styles={{
@@ -206,6 +210,12 @@ export const EditButton = ({
               },
             }}
           />
+
+        {(imageUrl || image) && (
+          <Text size="sm" c="dimmed">
+            Image uploaded!
+          </Text>
+        )}
           
           <Button
             fullWidth
